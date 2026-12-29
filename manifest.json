@@ -1,0 +1,22 @@
+{
+  "name": "V",
+  "short_name": "V",
+  "description": "Connect with friends and share moments on V",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#1877f2",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231877f2'/><text x='50' y='73' font-size='68' font-family='Arial' font-weight='900' font-style='italic' fill='white' text-anchor='middle'>V</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231877f2'/><text x='50' y='73' font-size='68' font-family='Arial' font-weight='900' font-style='italic' fill='white' text-anchor='middle'>V</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
