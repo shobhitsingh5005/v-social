@@ -1,1 +1,522 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V | Connect with Friends</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1877f2">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <style>
+        :root {
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --primary: #1877f2;
+            --primary-hover: #166fe5;
+            --green: #42b72a;
+            --text-main: #050505;
+            --text-muted: #65676b;
+            --border: #dddfe2;
+            --hover-bg: #f2f2f2;
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; }
+        button { cursor: pointer; border: none; outline: none; font-weight: 600; transition: 0.2s; }
+        input, textarea { outline: none; border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 15px; }
+        .hidden { display: none !important; }
+        #auth-screen {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 20px; gap: 60px; flex-wrap: wrap;
+        }
+        .auth-left { max-width: 450px; }
+        .brand-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+        .v-logo-large {
+            width: 68px; height: 68px; border-radius: 18px;
+            background: linear-gradient(135deg, #1877f2, #0052cc);
+            color: white; font-size: 44px; font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 16px rgba(24, 119, 242, 0.35);
+            font-style: italic;
+        }
+        .auth-left h1 { color: var(--primary); font-size: 62px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+        .auth-left p { font-size: 22px; line-height: 30px; color: var(--text-main); }
+        .auth-box {
+            background: var(--bg-card); padding: 20px; border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+            width: 100%; max-width: 396px; text-align: center;
+        }
+        .auth-box input { width: 100%; margin-bottom: 12px; }
+        .auth-box input:focus { border-color: var(--primary); }
+        .btn-login { width: 100%; background: var(--primary); color: white; padding: 12px; border-radius: 6px; font-size: 20px; }
+        .btn-login:hover { background: var(--primary-hover); }
+        .divider { border-bottom: 1px solid var(--border); margin: 20px 0; }
+        .btn-create { background: var(--green); color: white; padding: 12px 20px; border-radius: 6px; font-size: 17px; }
+        .btn-create:hover { background: #36a420; }
+        #auth-error { color: #fa3e3e; font-size: 14px; margin-bottom: 10px; font-weight: 500; }
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; height: 56px; background: var(--bg-card);
+            box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; z-index: 1000;
+        }
+        .nav-left { display: flex; align-items: center; gap: 10px; }
+        .logo-circle {
+            width: 40px; height: 40px; background: linear-gradient(135deg, #1877f2, #0052cc);
+            color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 25px; font-weight: 900; font-style: italic; box-shadow: 0 2px 6px rgba(24,119,242,0.3);
+        }
+        .search-bar {
+            background: var(--bg-body); border-radius: 50px; padding: 8px 14px;
+            display: flex; align-items: center; gap: 8px; color: var(--text-muted);
+        }
+        .search-bar input { border: none; background: transparent; padding: 0; width: 180px; }
+        .nav-center { display: flex; gap: 8px; height: 100%; }
+        .nav-tab {
+            width: 100px; display: flex; align-items: center; justify-content: center; font-size: 22px;
+            color: var(--text-muted); border-bottom: 3px solid transparent; cursor: pointer;
+        }
+        .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .nav-tab:hover:not(.active) { background: var(--hover-bg); border-radius: 8px; margin: 4px 0; }
+        .nav-right { display: flex; align-items: center; gap: 8px; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: #e4e6eb; color: var(--text-main);
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .icon-btn:hover { background: #d8dadf; }
 
+        .main-container {
+            margin-top: 56px; display: flex; justify-content: space-between; padding: 16px; gap: 16px;
+        }
+        .sidebar-left, .sidebar-right {
+            width: 280px; position: sticky; top: 72px; height: calc(100vh - 88px); overflow-y: auto;
+        }
+        .feed-area { flex: 1; max-width: 600px; margin: 0 auto; }
+        .menu-item {
+            display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 15px;
+        }
+        .menu-item:hover { background: #e4e6eb; }
+        .menu-item i { font-size: 22px; width: 28px; text-align: center; }
+        @media (max-width: 1050px) { .sidebar-right { display: none; } }
+        @media (max-width: 800px) { .sidebar-left, .search-bar { display: none; } .nav-tab { width: 65px; } }
+        .stories-row { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+        .story-card {
+            min-width: 110px; height: 190px; border-radius: 10px; background: linear-gradient(135deg, #1877f2, #00c6ff);
+            color: white; position: relative; padding: 10px; display: flex; flex-direction: column;
+            justify-content: space-between; box-shadow: var(--shadow); cursor: pointer; overflow: hidden;
+        }
+        .story-avatar { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--primary); background: white; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .story-name { font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+
+        .card { background: var(--bg-card); border-radius: 8px; box-shadow: var(--shadow); padding: 12px 16px; margin-bottom: 16px; }
+        .create-top { display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0;
+        }
+        .post-trigger {
+            flex: 1; background: var(--bg-body); border-radius: 50px; padding: 10px 16px;
+            color: var(--text-muted); cursor: pointer; text-align: left; font-size: 16px;
+        }
+        .post-trigger:hover { background: #e4e6eb; }
+        .create-actions { display: flex; justify-content: space-around; padding-top: 8px; }
+        .action-chip {
+            display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px;
+            color: var(--text-muted); font-weight: 600; cursor: pointer; font-size: 14px;
+        }
+        .action-chip:hover { background: var(--hover-bg); }
+
+        .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .post-user { display: flex; align-items: center; gap: 10px; }
+        .post-time { font-size: 12px; color: var(--text-muted); }
+        .post-text { font-size: 15px; line-height: 1.4; margin-bottom: 10px; white-space: pre-wrap; }
+        .post-img { width: 100%; max-height: 450px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
+        .post-stats { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .post-buttons { display: flex; justify-content: space-around; padding-top: 4px; }
+        .post-btn { flex: 1; background: transparent; color: var(--text-muted); padding: 8px; border-radius: 6px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .post-btn:hover { background: var(--hover-bg); }
+        .post-btn.liked { color: var(--primary); }
+
+        .comment-box { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+        .comment-input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .comment-input-row input { flex: 1; border-radius: 20px; padding: 8px 14px; background: var(--bg-body); border: none; }
+        .comment-item { background: var(--bg-body); padding: 8px 12px; border-radius: 12px; margin-bottom: 6px; font-size: 14px; }
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(255,255,255,0.8); z-index: 2000;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: white; width: 100%; max-width: 500px; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25); padding: 16px;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<!-- LOGIN & SIGNUP SCREEN -->
+<div id="auth-screen">
+    <div class="auth-left">
+        <div class="brand-hero">
+            <div class="v-logo-large">V</div>
+            <h1>V</h1>
+        </div>
+        <p>अपने दोस्तों और दुनिया भर के लोगों से जुड़ें, अपने विचार और तस्वीरें साझा करें।</p>
+    </div>
+    <div class="auth-box">
+        <div id="auth-error"></div>
+        <!-- Login Form -->
+        <div id="login-form">
+            <input type="email" id="login-email" placeholder="ईमेल पता (Email address)">
+            <input type="password" id="login-pass" placeholder="पासवर्ड (Password)">
+            <button class="btn-login" onclick="handleLogin()">लॉग इन करें (Log In)</button>
+            <div class="divider"></div>
+            <button class="btn-create" onclick="toggleAuthMode(true)">नया अकाउंट बनाएं (Create New Account)</button>
+        </div>
+        <!-- Signup Form -->
+        <div id="signup-form" class="hidden">
+            <h3 style="margin-bottom: 12px; text-align: left;">V पर नया अकाउंट बनाएं</h3>
+            <input type="text" id="reg-name" placeholder="पूरा नाम (Full Name)">
+            <input type="email" id="reg-email" placeholder="ईमेल पता (Email address)">
+            <input type="password" id="reg-pass" placeholder="नया पासवर्ड (कम से कम 6 अक्षर)">
+            <button class="btn-create" style="width: 100%;" onclick="handleSignup()">साइन अप करें (Sign Up)</button>
+            <div class="divider"></div>
+            <button style="background: transparent; color: var(--primary);" onclick="toggleAuthMode(false)">पहले से अकाउंट है? लॉग इन करें</button>
+        </div>
+    </div>
+</div>
+<!-- MAIN APP SCREEN -->
+<div id="app-screen" class="hidden">
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo-circle">V</div>
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="V पर खोजें..." onkeyup="filterPosts()">
+            </div>
+        </div>
+        <div class="nav-center">
+            <div class="nav-tab active" onclick="switchTab('home', this)" title="होम"><i class="fas fa-home"></i></div>
+            <div class="nav-tab" onclick="switchTab('friends', this)" title="दोस्त"><i class="fas fa-user-friends"></i></div>
+            <div class="nav-tab" onclick="switchTab('watch', this)" title="वीडियो"><i class="fas fa-tv"></i></div>
+            <div class="nav-tab" onclick="switchTab('profile', this)" title="प्रोफ़ाइल"><i class="fas fa-user-circle"></i></div>
+        </div>
+        <div class="nav-right">
+            <button class="icon-btn" onclick="openPostModal()" title="नई पोस्ट"><i class="fas fa-plus"></i></button>
+            <button class="icon-btn" onclick="alert('V पर कोई नया नोटिफिकेशन नहीं है')" title="नोटिफिकेशन"><i class="fas fa-bell"></i></button>
+            <button class="icon-btn" onclick="handleLogout()" title="लॉग आउट (Logout)"><i class="fas fa-sign-out-alt" style="color: #fa3e3e;"></i></button>
+        </div>
+    </header>
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar-left">
+            <div class="menu-item" onclick="switchTab('profile')">
+                <div class="avatar" id="side-avatar">U</div>
+                <span id="side-username">User Name</span>
+            </div>
+            <div class="menu-item" onclick="switchTab('friends')"><i class="fas fa-user-friends" style="color: #1877f2;"></i><span>दोस्त (Friends)</span></div>
+            <div class="menu-item" onclick="switchTab('home')"><i class="fas fa-newspaper" style="color: #1877f2;"></i><span>न्यूज़ फीड (Feeds)</span></div>
+            <div class="menu-item" onclick="switchTab('watch')"><i class="fas fa-video" style="color: #f3425f;"></i><span>वीडियो (Watch)</span></div>
+            <div class="menu-item" onclick="alert('सेव की गई पोस्ट जल्द उपलब्ध होंगी')"><i class="fas fa-bookmark" style="color: #a033ff;"></i><span>सेव किया गया (Saved)</span></div>
+            <div class="menu-item" onclick="handleLogout()"><i class="fas fa-door-open" style="color: #fa3e3e;"></i><span>लॉग आउट करें</span></div>
+        </aside>
+
+        <!-- Center Feed -->
+        <main class="feed-area" id="main-feed-section">
+            <div class="stories-row">
+                <div class="story-card" onclick="openPostModal()">
+                    <div class="story-avatar"><i class="fas fa-plus"></i></div>
+                    <div class="story-name">स्टोरी बनाएं</div>
+                </div>
+                <div class="story-card" style="background: linear-gradient(135deg, #1877f2, #0052cc);">
+                    <div class="story-avatar">V</div>
+                    <div class="story-name">V ऑफिशियल</div>
+                </div>
+                <div class="story-card" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                    <div class="story-avatar">A</div>
+                    <div class="story-name">आर्यन शर्मा</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="create-top">
+                    <div class="avatar" id="feed-avatar">U</div>
+                    <button class="post-trigger" id="post-trigger-text" onclick="openPostModal()">आपके मन में क्या चल रहा है?</button>
+                </div>
+                <div class="create-actions">
+                    <div class="action-chip" onclick="openPostModal()"><i class="fas fa-video" style="color: #f3425f;"></i> लाइव वीडियो</div>
+                    <div class="action-chip" onclick="openPostModal()"><i class="fas fa-images" style="color: #45bd62;"></i> फ़ोटो/वीडियो</div>
+                    <div class="action-chip" onclick="openPostModal()"><i class="fas fa-smile" style="color: #f7b928;"></i> फीलिंग/एक्टिविटी</div>
+                </div>
+            </div>
+
+            <div id="posts-container">
+                <div class="card" style="text-align: center; color: var(--text-muted);">पोस्ट लोड हो रही हैं...</div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="sidebar-right">
+            <h4 style="color: var(--text-muted); margin-bottom: 12px;">सक्रिय सदस्य (Contacts)</h4>
+            <div id="contacts-list">
+                <div class="menu-item"><div class="avatar" style="background: #1877f2; font-style: italic;">V</div><span>V Support Team</span></div>
+            </div>
+        </aside>
+    </div>
+</div>
+<!-- CREATE POST MODAL -->
+<div id="post-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>V पर पोस्ट बनाएं</h3>
+            <button class="icon-btn" onclick="closePostModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <textarea id="post-content" rows="4" style="width: 100%; border: none; font-size: 18px; resize: none;" placeholder="आप क्या लिखना चाहते हैं?"></textarea>
+        <div style="margin: 10px 0;">
+            <label style="font-size: 14px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">
+                <i class="fas fa-image" style="color: #45bd62;"></i> फोटो चुनें (वैकल्पिक):
+            </label>
+            <input type="file" id="post-image-file" accept="image/*" style="width: 100%; padding: 8px;">
+        </div>
+        <button id="publish-btn" class="btn-login" style="font-size: 16px;" onclick="publishPost()">पोस्ट करें (Post)</button>
+    </div>
+</div>
+<script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://gstatic.com";
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBu3xQdl8cR-J15jXwuejCwC1ZqCxTcr-Q",
+  authDomain: "z-social-bc913.firebaseapp.com",
+  projectId: "z-social-bc913",
+  storageBucket: "z-social-bc913.firebasestorage.app",
+  messagingSenderId: "1032502520312",
+  appId: "1:1032502520312:web:368ceb3eb9740cbf2e8e0d",
+  measurementId: "G-R0PMGGWVK2"
+};  
+    const CLOUDINARY_URL = "https://cloudinary.com";
+    const CLOUDINARY_PRESET = "z_social";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let currentUser = null;
+    let allPosts = [];
+
+    window.toggleAuthMode = (isSignup) => {
+        document.getElementById('auth-error').innerText = "";
+        document.getElementById('login-form').classList.toggle('hidden', isSignup);
+        document.getElementById('signup-form').classList.toggle('hidden', !isSignup);
+    };
+
+    window.handleSignup = async () => {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const errBox = document.getElementById('auth-error');
+
+        if (!name || !email || pass.length < 6) {
+            errBox.innerText = "कृपया नाम, ईमेल और कम से कम 6 अक्षरों का पासवर्ड डालें।";
+            return;
+        }
+        try {
+            errBox.innerText = "V पर अकाउंट बन रहा है...";
+            const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(userCred.user, { displayName: name });
+            errBox.innerText = "";
+        } catch (error) {
+            errBox.innerText = "त्रुटि: " + error.message;
+        }
+    };
+
+    window.handleLogin = async () => {
+        const email = document.getElementById('login-email').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        const errBox = document.getElementById('auth-error');
+
+        if (!email || !pass) {
+            errBox.innerText = "कृपया ईमेल और पासवर्ड दोनों डालें।";
+            return;
+        }
+        try {
+            errBox.innerText = "V में लॉगिन हो रहा है...";
+            await signInWithEmailAndPassword(auth, email, pass);
+            errBox.innerText = "";
+        } catch (error) {
+            errBox.innerText = "लॉगिन विफल: " + error.message;
+        }
+    };
+
+    window.handleLogout = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            currentUser = user;
+            const uName = user.displayName || user.email.split('@')[0];
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('side-username').innerText = uName;
+            document.getElementById('side-avatar').innerText = uName[0].toUpperCase();
+            document.getElementById('feed-avatar').innerText = uName[0].toUpperCase();
+            document.getElementById('post-trigger-text').innerText = `${uName}, आपके मन में क्या चल रहा है?`;
+            loadPosts();
+        } else {
+            currentUser = null;
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
+        }
+    });
+    window.openPostModal = () => document.getElementById('post-modal').classList.remove('hidden');
+    window.closePostModal = () => document.getElementById('post-modal').classList.add('hidden');
+
+    window.publishPost = async () => {
+        const text = document.getElementById('post-content').value.trim();
+        const fileInput = document.getElementById('post-image-file');
+        const btn = document.getElementById('publish-btn');
+
+        if (!text && fileInput.files.length === 0) {
+            alert("कृपया कुछ लिखें या कोई फोटो चुनें!");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "पोस्ट हो रहा है...";
+        let imageUrl = "";
+
+        try {
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append("file", fileInput.files[0]);
+                formData.append("upload_preset", CLOUDINARY_PRESET);
+                const res = await fetch(CLOUDINARY_URL, { method: "POST", body: formData });
+                const data = await res.json();
+                imageUrl = data.secure_url || "";
+            }
+
+            await addDoc(collection(db, "posts"), {
+                uid: currentUser.uid,
+                author: currentUser.displayName || currentUser.email.split('@')[0],
+                text: text,
+                imageUrl: imageUrl,
+                likes: [],
+                comments: [],
+                createdAt: serverTimestamp()
+            });
+
+            document.getElementById('post-content').value = "";
+            fileInput.value = "";
+            closePostModal();
+        } catch (err) {
+            alert("पोस्ट करने में समस्या आई: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "पोस्ट करें (Post)";
+        }
+    };
+
+    function loadPosts() {
+        const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            allPosts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderPosts(allPosts);
+        });
+    }
+
+    function renderPosts(postsList) {
+        const container = document.getElementById('posts-container');
+        if (postsList.length === 0) {
+            container.innerHTML = `<div class="card" style="text-align:center; color:#65676b;">V पर अभी तक कोई पोस्ट नहीं है। पहली पोस्ट आप करें!</div>`;
+            return;
+        }
+        container.innerHTML = postsList.map(post => {
+            const isLiked = post.likes && post.likes.includes(currentUser.uid);
+            const likeCount = post.likes ? post.likes.length : 0;
+            const commentsHtml = (post.comments || []).map(c => 
+                `<div class="comment-item"><strong>${c.user}:</strong> ${c.text}</div>`
+            ).join('');
+
+            return `
+            <div class="card">
+                <div class="post-header">
+                    <div class="post-user">
+                        <div class="avatar">${post.author[0].toUpperCase()}</div>
+                        <div>
+                            <div style="font-weight: 600;">${post.author}</div>
+                            <div class="post-time">अभी-अभी • <i class="fas fa-globe-americas"></i></div>
+                        </div>
+                    </div>
+                </div>
+                ${post.text ? `<div class="post-text">${post.text}</div>` : ''}
+                ${post.imageUrl ? `<img src="${post.imageUrl}" class="post-img" alt="Post Image">` : ''}
+                <div class="post-stats">
+                    <span><i class="fas fa-thumbs-up" style="color: var(--primary);"></i> ${likeCount} Likes</span>
+                    <span>${(post.comments || []).length} Comments</span>
+                </div>
+                <div class="post-buttons">
+                    <button class="post-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}', ${isLiked})">
+                        <i class="fas fa-thumbs-up"></i> Like
+                    </button>
+                    <button class="post-btn" onclick="document.getElementById('c-input-${post.id}').focus()">
+                        <i class="fas fa-comment"></i> Comment
+                    </button>
+                    <button class="post-btn" onclick="alert('लिंक कॉपी हो गया!')">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                </div>
+                <div class="comment-box">
+                    <div class="comment-input-row">
+                        <input type="text" id="c-input-${post.id}" placeholder="कमेंट लिखें...">
+                        <button class="btn-login" style="width: auto; padding: 6px 14px; font-size: 14px;" onclick="addComment('${post.id}')">भेजें</button>
+                    </div>
+                    ${commentsHtml}
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    window.toggleLike = async (postId, isLiked) => {
+        const postRef = doc(db, "posts", postId);
+        await updateDoc(postRef, {
+            likes: isLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+        });
+    };
+
+    window.addComment = async (postId) => {
+        const input = document.getElementById(`c-input-${postId}`);
+        const text = input.value.trim();
+        if (!text) return;
+        const postRef = doc(db, "posts", postId);
+        await updateDoc(postRef, {
+            comments: arrayUnion({
+                user: currentUser.displayName || currentUser.email.split('@')[0],
+                text: text
+            })
+        });
+        input.value = "";
+    };
+
+    window.filterPosts = () => {
+        const term = document.getElementById('search-input').value.toLowerCase();
+        const filtered = allPosts.filter(p => (p.text && p.text.toLowerCase().includes(term)) || p.author.toLowerCase().includes(term));
+        renderPosts(filtered);
+    };
+
+    window.switchTab = (tab, el) => {
+        if (el) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+        if (tab === 'profile') {
+            renderPosts(allPosts.filter(p => p.uid === currentUser.uid));
+        } else {
+            renderPosts(allPosts);
+        }
+    };
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+</script>
+</body>
+</html>
+  
